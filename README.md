@@ -318,6 +318,5 @@ El código fue desarrollado con ayuda de IA generativa (vibe coding) y **revisad
 
 ## Para el informe y la exposición
 
-- [`docs/GUIA-INFORME.md`](docs/GUIA-INFORME.md): qué poner en cada sección del informe, de qué archivo sale cada dato y qué gráficos hacer a mano.
 - [`docs/EXPOSICION.md`](docs/EXPOSICION.md): guion y preguntas probables.
 - [`docs/material-apoyo/`](docs/material-apoyo/): material de apoyo hecho con IA (revisión externa con diagramas y tablas), solo como referencia.

@@ -1,6 +1,6 @@
 # Revisión independiente asistida por IA de los casos «revisar» (sin MCP)
 
-> **Revisión independiente asistida por IA; pendiente de confirmación por el grupo.** No sustituye la revisión manual humana (apartado 4.7 de `docs/GUIA-INFORME.md`).
+> **Revisión independiente asistida por IA; pendiente de confirmación por el grupo.** No sustituye la revisión manual humana.
 
 ## Método
 - Universo: filas de `resultados.csv` con `condicion = sin_mcp` y `revisar` que empieza con «sí»: **20** (la columna trae «0» en las demás, no vacío).

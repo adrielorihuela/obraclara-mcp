@@ -193,7 +193,7 @@ obraclara-mcp/
 │   └── resultados/          raw_sin_mcp/raw_con_mcp.jsonl, resultados.csv, resumen.md, gráficos CSV, modelos/<id>/
 ├── metricas/                scripts Python de medición, todo.sh, LEEME.md, resultados/
 ├── fuentes/                 REFERENCIAS.md (APA 7) y copias de documentos oficiales de libre acceso
-├── docs/                    PROYECTO.md, EXPOSICION.md, GUIA-INFORME.md, capturas/
+├── docs/                    PROYECTO.md, EXPOSICION.md, capturas/
 ├── .github/workflows/       deploy.yml (pruebas y despliegue), etl.yml (carga manual a D1)
 ├── README.md                explicación sencilla primero, detalle técnico después, diagrama mermaid
 └── LICENSE
