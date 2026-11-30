@@ -34,6 +34,10 @@ export default {
     const db: Db = new RespaldoDb((r, i) => cola.fetch(r, i), env.DB as unknown as Db);
     const clave = req.headers.get("cf-connecting-ip") ?? "anonimo";
 
+    // Atajo para la exposición final (no se enlaza desde el sitio): abre la presentación de Google Slides.
+    if (url.pathname === "/expo" || url.pathname === "/expo/")
+      return Response.redirect("https://docs.google.com/presentation/d/19o8ea16T-GlMDFT3HZqWolJPfrO74IjCfkUQ-D8tZp4/edit?usp=sharing", 302);
+
     if (url.pathname === "/mcp") {
       if (!(await env.LIMITER.limit({ key: clave })).success) return json({ error: "Demasiadas solicitudes, intenta en un minuto." }, 429);
       // Los clientes sin navegador no envían Origin y siempre son válidos; los navegadores solo desde esta misma página (o localhost).
