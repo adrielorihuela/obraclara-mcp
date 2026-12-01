@@ -1,6 +1,7 @@
 import { arquitecturaAncha, arquitecturaCss, arquitecturaVertical } from "./arquitectura";
 import { cifrasCss, cifrasScript, franjaCifras } from "./cifras";
 import { enSencilloAncho, MCP_URL, num, REPO, shell, type Meta } from "./layout";
+import { seccionVideo, videoCss, videoScript } from "./video";
 
 // Consulta real hecha al servidor el 2026-11-10 (alertas_inversion, Cusco, Salud, paralización, límite 3).
 const TRAZA_FECHA = "10 de noviembre de 2026";
@@ -84,6 +85,7 @@ const css = String.raw`
 @media (max-width:860px){.final{grid-template-columns:minmax(0,1fr)}}
 ${arquitecturaCss}
 ${cifrasCss}
+${videoCss}
 `;
 
 // Animación de la traza del hero: escribe la pregunta y muestra los pasos en orden. Con movimiento reducido, todo visible.
@@ -139,6 +141,8 @@ ${enSencilloAncho(
 </div></section>
 
 ${franjaCifras(m)}
+
+${seccionVideo()}
 
 <section class="sec" id="como"><div class="wrap">
 <div class="head rv"><p class="eyebrow"><b>01</b> Cómo funciona</p>
@@ -216,6 +220,6 @@ ${franjaCifras(m)}
     cuerpo,
     m,
     cssExtra: css,
-    scriptExtra: script + cifrasScript,
+    scriptExtra: script + cifrasScript + videoScript,
   });
 }

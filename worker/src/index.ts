@@ -8,6 +8,7 @@ import { RespaldoDb } from "./lib/remotedb";
 import { COMP_MAX_CUERPO, borrarCompartido, guardarCompartido, leerCompartido, validarCompartir, type DbComp } from "./lib/compartir";
 import { CABECERAS_COMPARTIDO, compartidoNoEncontrado, paginaCompartida } from "./compartido";
 import { CSS_HOJA, CSS_RUTA } from "./sitio/layout";
+import { paginaVideo } from "./sitio/video";
 export { ColaIA } from "./cola";
 
 interface Env {
@@ -37,6 +38,9 @@ export default {
     // Atajo para la exposición final (no se enlaza desde el sitio): abre la presentación de Google Slides.
     if (url.pathname === "/expo" || url.pathname === "/expo/")
       return Response.redirect("https://docs.google.com/presentation/d/19o8ea16T-GlMDFT3HZqWolJPfrO74IjCfkUQ-D8tZp4/edit?usp=sharing", 302);
+    // Comercial de 3 minutos a pantalla completa (tampoco está en el menú; el inicio lo embebe en #video).
+    if ((url.pathname === "/video" || url.pathname === "/video/") && (req.method === "GET" || req.method === "HEAD"))
+      return new Response(paginaVideo(), { headers: { ...HTML, "cache-control": "public, max-age=300" } });
 
     if (url.pathname === "/mcp") {
       if (!(await env.LIMITER.limit({ key: clave })).success) return json({ error: "Demasiadas solicitudes, intenta en un minuto." }, 429);
