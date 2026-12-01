@@ -1,3 +1,4 @@
+import { servirMedia } from "./lib/rango";
 import { createMcpHandler } from "agents/mcp/server";
 import { noEncontrada, paginaSitio } from "./pagina";
 import { crearServidor, ok } from "./server";
@@ -18,6 +19,7 @@ interface Env {
   CONECTOR_SECRET: string;
   GROQ_API_KEY?: string;
   AI: { run(model: string, input: unknown): Promise<unknown> };
+  ASSETS: Fetcher;
   COLA: { idFromName(n: string): unknown; get(id: unknown): { fetch(req: Request | string, init?: RequestInit): Promise<Response> } };
 }
 
@@ -38,6 +40,8 @@ export default {
     // Atajo para la exposición final (no se enlaza desde el sitio): abre la presentación de Google Slides.
     if (url.pathname === "/expo" || url.pathname === "/expo/")
       return Response.redirect("https://docs.google.com/presentation/d/19o8ea16T-GlMDFT3HZqWolJPfrO74IjCfkUQ-D8tZp4/edit?usp=sharing", 302);
+    // Archivos de video (public/media) con soporte de rangos para poder reproducir y adelantar en cualquier navegador.
+    if (url.pathname.startsWith("/media/") && (req.method === "GET" || req.method === "HEAD")) return servirMedia(req, env.ASSETS, ctx);
     // Comercial de 3 minutos a pantalla completa (tampoco está en el menú; el inicio lo embebe en #video).
     if ((url.pathname === "/video" || url.pathname === "/video/") && (req.method === "GET" || req.method === "HEAD"))
       return new Response(paginaVideo(), { headers: { ...HTML, "cache-control": "public, max-age=300" } });
