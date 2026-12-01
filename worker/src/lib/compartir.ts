@@ -1,5 +1,6 @@
 // Chats compartidos: validación, identificadores, token de borrado y acceso a D1.
 // Un enlace cuesta 1 escritura en D1 (plan gratuito: 100 000/día); ver un enlace solo lee.
+import { proveedorPublico } from "./agente";
 
 export const COMP_MAX_MENSAJES = 60;
 export const COMP_MAX_TEXTO_MSG = 20000;
@@ -51,7 +52,7 @@ export function validarCompartir(c: unknown): Validacion {
     if (m.rol === "a" && out.texto) hayRespuesta = true;
     if (m.modelo !== undefined) {
       if (typeof m.modelo !== "string") return no("Modelo no válido.");
-      const mod = una(m.modelo, 120);
+      const mod = proveedorPublico(una(m.modelo, 120));
       if (mod) out.modelo = mod;
     }
     if (m.adjuntos !== undefined) {

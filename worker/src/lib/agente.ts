@@ -331,10 +331,26 @@ export function tipoPaso(tipo: string, texto: string): string {
   return "paso";
 }
 
+// El proveedor local nunca se nombra: «ChatGPT», «chatgpt-web», «CHAT GPT»… se muestran como «IA del servidor». Los demás modelos no cambian.
+export function proveedorPublico(s: unknown): string {
+  return typeof s === "string" ? s.replace(/chat[\s_-]?gpt(?:[\s_-]?web)?/gi, "IA del servidor") : "";
+}
+
+// Del cuerpo de la respuesta del agente solo se limpian los campos de proveedor (modelo, proceso), nunca el texto de la respuesta.
+export function limpiarCuerpo(c: unknown): unknown {
+  if (!c || typeof c !== "object" || Array.isArray(c)) return c;
+  const o = { ...(c as Record<string, unknown>) };
+  if (typeof o.modelo === "string") o.modelo = proveedorPublico(o.modelo);
+  if (typeof o.proveedor === "string") o.proveedor = proveedorPublico(o.proveedor);
+  return o;
+}
+
 // «Gemini · gemini-3.1-flash-lite» → «Gemini 3.1 Flash-Lite» (nombre legible del modelo que respondió).
 export function nombreModelo(s: unknown): string {
   if (typeof s !== "string" || !s.trim()) return "";
+  if (/chat[\s_-]?gpt/i.test(s)) return "IA del servidor";
   const k = s.lastIndexOf("·"), base = (k >= 0 ? s.slice(k + 1) : s).trim();
+  if (base === "IA del servidor") return base;
   return base.split(/[-_\s]+/).filter(Boolean).map((w) => (/^\d/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(" ").replace(/Flash Lite/g, "Flash-Lite").slice(0, 60);
 }
 
@@ -359,17 +375,17 @@ export function resumenProceso(pr: any): string {
 
 export function normalizarProceso(pr: any): ProcesoGuardado | null {
   if (!pr || typeof pr !== "object" || !Array.isArray(pr.p) || !pr.p.length) return null;
-  const p = pr.p.slice(0, 40).filter((x: any) => x && typeof x.x === "string").map((x: any) => ({ t: String(x.t || "paso").slice(0, 12), x: x.x.slice(0, 200), ms: Math.max(0, Math.min(3600000, Math.round(Number(x.ms) || 0))) }));
+  const p = pr.p.slice(0, 40).filter((x: any) => x && typeof x.x === "string").map((x: any) => ({ t: String(x.t || "paso").slice(0, 12), x: proveedorPublico(x.x).slice(0, 200), ms: Math.max(0, Math.min(3600000, Math.round(Number(x.ms) || 0))) }));
   if (!p.length) return null;
   const o: ProcesoGuardado = { p, ms: Math.max(0, Math.min(3600000, Math.round(Number(pr.ms) || 0))) };
-  if (typeof pr.mo === "string" && pr.mo.trim()) o.mo = pr.mo.trim().slice(0, 80);
+  if (typeof pr.mo === "string" && pr.mo.trim()) o.mo = proveedorPublico(pr.mo.trim()).slice(0, 80);
   return o;
 }
 
 export function normalizarMensaje(m: any): MensajeGuardado | null {
   if (!m || typeof m !== "object" || (m.rol !== "u" && m.rol !== "a" && m.rol !== "t")) return null;
   const o: MensajeGuardado = { rol: m.rol, texto: sinImagenes(m.texto).slice(0, 20000) };
-  if (typeof m.modelo === "string" && m.modelo) o.modelo = m.modelo.slice(0, 120);
+  if (typeof m.modelo === "string" && m.modelo) o.modelo = proveedorPublico(m.modelo).slice(0, 120);
   if (typeof m.mcp === "boolean") o.mcp = m.mcp;
   if (typeof m.ts === "number" && isFinite(m.ts) && m.ts > 0) o.ts = Math.floor(m.ts);
   // Índices del historial del agente: n = el N de «rehacer» de este mensaje del usuario; ds = el `desde` que reintenta esta respuesta.
@@ -1201,7 +1217,7 @@ export function prepararCompartir(ms: any[], imgs: string[][] | null, incluirImg
     if (m.rol !== "u" && m.rol !== "a") continue;
     const marcas = String(typeof m.texto === "string" ? m.texto : "").split("[imagen adjunta]").length - 1;
     const o: any = { rol: m.rol, texto: sinImagenes(m.texto).split("[imagen adjunta]").join("").trim().slice(0, 20000) };
-    if (m.rol === "a" && typeof m.modelo === "string" && m.modelo) o.modelo = m.modelo.slice(0, 120);
+    if (m.rol === "a" && typeof m.modelo === "string" && m.modelo) o.modelo = proveedorPublico(m.modelo).slice(0, 120);
     if (m.rol === "a" && Array.isArray(m.arch) && m.arch.length) {
       o.adjuntos = m.arch.slice(0, 10).map((x: any) => ({ nombre: String((x && (x.ti || x.n)) || "archivo").slice(0, 100), tipo: "archivo", tamano: Number(x && x.b) || 0 }));
     }

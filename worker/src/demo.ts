@@ -7,7 +7,7 @@ import {
   largoContenido, acortarContenido, recortarMensajes, prepararCompartir,
   claseArchivo, mimeArchivo, tamanoLegible, resaltarLinea, htmlConRecursos, rutaRelativaZip, atributoHtml,
   normalizarRamas, desplazarRamas, nuevaVersion, cambiarVersion, versionesGuardadas, indiceUsuario, inicioTurno, contextoConversacion, tiempoRelativo, textoPlano, tablasMd, graficosMd, aTsv, graficoFilas,
-  tipoPaso, nombreModelo, duracionCorta, resumenProceso, normalizarProceso,
+  tipoPaso, nombreModelo, proveedorPublico, duracionCorta, resumenProceso, normalizarProceso,
 } from "./lib/agente";
 import { logo } from "./sitio/layout";
 import { graficoCss, graficoJs } from "./grafico-js";
@@ -632,7 +632,7 @@ const nombres = [
   largoContenido, acortarContenido, recortarMensajes, prepararCompartir,
   claseArchivo, mimeArchivo, tamanoLegible, resaltarLinea, htmlConRecursos, rutaRelativaZip, atributoHtml,
   normalizarRamas, desplazarRamas, nuevaVersion, cambiarVersion, versionesGuardadas, indiceUsuario, inicioTurno, contextoConversacion, tiempoRelativo, textoPlano, tablasMd, graficosMd, aTsv, graficoFilas,
-  tipoPaso, nombreModelo, duracionCorta, resumenProceso, normalizarProceso,
+  tipoPaso, nombreModelo, proveedorPublico, duracionCorta, resumenProceso, normalizarProceso,
 ].map((f) => f.toString()).join("\n");
 
 // Piezas compartidas con la página pública /c/:id (renderizador de Markdown seguro, chips, Word/PDF).
@@ -985,7 +985,7 @@ function ocBarra(d,cls,m,modelo){var bar=document.createElement('div');bar.class
  ocBoton(bar,OC_I.compartir,'Compartir chat',function(){ocCompartirActual()});
  var k0=p<0?-1:inicioTurno(ocMsgs,p),nv2=k0>=0?ocNav(k0):null;if(nv2)bar.appendChild(nv2);
  var meta=document.createElement('span');meta.className='acc-m';bar.appendChild(meta);ocHora(meta,m);
- if(modelo){var md=document.createElement('span');md.className='mod';md.textContent='Respondió: '+modelo;meta.appendChild(md)}
+ if(modelo){var md=document.createElement('span');md.className='mod';md.textContent='Respondió: '+proveedorPublico(modelo);meta.appendChild(md)}
  return bar}
 setInterval(function(){var ahora=Date.now();Array.prototype.forEach.call(document.querySelectorAll('#oc-log time[data-ts]'),function(t){t.textContent=tiempoRelativo(Number(t.getAttribute('data-ts')),ahora)})},30000);
 function ocCopiarComo(x,m){var md=ocLimpia(m.texto).trim(),cp=x.previousElementSibling||x,it=[
@@ -1166,7 +1166,7 @@ var ocProcSig=null;
 function ocPasoIco(t){var i=document.createElement('span');i.className='pi pi-'+t;i.setAttribute('aria-hidden','true');i.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+(OC_PI[t]||OC_PI.paso)+'</svg>';return i}
 function ocPasoLi(p,actual){var li=document.createElement('li'),tx=document.createElement('span'),du=document.createElement('span');li.className='tl-p'+(actual?' act':' ok')+(p.t==='error'?' mal':'');
  tx.className='tl-x';tx.textContent=p.x;du.className='tl-d';du.textContent=actual?'':'✓ '+duracionCorta(p.ms);li.appendChild(ocPasoIco(p.t));li.appendChild(tx);li.appendChild(du);return li}
-function ocPasoTexto(e,t){var x=String(e.texto).replace(/obraclara__/g,'').trim(),mo=nombreModelo(e.modelo);
+function ocPasoTexto(e,t){var x=proveedorPublico(String(e.texto)).replace(/obraclara__/g,'').trim(),mo=nombreModelo(e.modelo);
  if(t==='modelo'&&mo&&x.indexOf(mo)<0)x=x.replace(/[.…]+$/,'')+': '+mo;
  if(t==='mcp'&&!/MEF|MCP/.test(x))x=x.replace(/^(Consultando|Usando)\s+/i,'Consultando datos del MEF: ');
  return x}

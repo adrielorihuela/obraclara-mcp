@@ -3,6 +3,7 @@
 // una a una y devuelve las respuestas. Si el conector no está conectado, el panel lo informa.
 import { DurableObject } from "cloudflare:workers";
 import { MAX_PENDIENTES, type Mensaje } from "./lib/gptjobs";
+import { limpiarCuerpo, proveedorPublico } from "./lib/agente";
 
 const TIEMPO_MAX_MS = 85_000;
 type Resp = { codigo?: number; cuerpo?: unknown; content?: string; modelo?: string; error?: string; rows?: unknown[]; row?: unknown; zip?: string };
@@ -47,7 +48,7 @@ export class ColaIA extends DurableObject {
           if (m.type === "evento") return this.guardarEvento(m.chat_id, m.tipo, m.texto, m.modelo);
           if (m.type === "resultado" && m.id) {
             const r = this.pendientes.get(m.id) ?? this.consultas.get(m.id) ?? this.agentes.get(m.id)?.resolver;
-            r?.({ codigo: typeof m.codigo === "number" ? m.codigo : undefined, cuerpo: m.cuerpo, content: m.content, modelo: typeof m.modelo === "string" ? m.modelo.slice(0, 100) : undefined, error: m.error, rows: m.rows, row: m.row, zip: typeof m.zip === "string" ? m.zip : undefined });
+            r?.({ codigo: typeof m.codigo === "number" ? m.codigo : undefined, cuerpo: limpiarCuerpo(m.cuerpo), content: m.content, modelo: typeof m.modelo === "string" ? proveedorPublico(m.modelo).slice(0, 100) : undefined, error: m.error, rows: m.rows, row: m.row, zip: typeof m.zip === "string" ? m.zip : undefined });
             this.pendientes.delete(m.id); this.consultas.delete(m.id); this.agentes.delete(m.id);
           }
         } catch { /* mensaje inválido: se ignora */ }
@@ -140,7 +141,7 @@ export class ColaIA extends DurableObject {
       e = { n: 0, lista: [] };
       this.eventos.set(chat, e);
     }
-    e.lista.push({ n: ++e.n, tipo, texto: typeof texto === "string" ? texto.slice(0, 200) : "", ...(typeof modelo === "string" && modelo ? { modelo: modelo.slice(0, 80) } : {}), ts: Date.now() });
+    e.lista.push({ n: ++e.n, tipo, texto: typeof texto === "string" ? proveedorPublico(texto).slice(0, 200) : "", ...(typeof modelo === "string" && modelo ? { modelo: proveedorPublico(modelo).slice(0, 80) } : {}), ts: Date.now() });
     if (e.lista.length > MAX_EVENTOS) e.lista.splice(0, e.lista.length - MAX_EVENTOS);
   }
 }
