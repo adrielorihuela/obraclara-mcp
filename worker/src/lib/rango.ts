@@ -13,23 +13,32 @@ export function leerRango(cab: string | null, total: number): { ini: number; fin
 }
 
 export async function servirMedia(req: Request, assets: Fetcher, ctx: ExecutionContext): Promise<Response> {
-  const base = await assets.fetch(new Request(req.url, { method: "GET" }));
+  // 1) Si el almacén de archivos ya responde el rango (206), se devuelve tal cual.
+  const pedido = new Headers(); const rg = req.headers.get("range"); if (rg) pedido.set("range", rg);
+  const base = await assets.fetch(new Request(req.url, { method: "GET", headers: pedido }));
   const h = new Headers(base.headers);
   h.set("accept-ranges", "bytes");
   h.set("cache-control", "public, max-age=86400");
-  const total = Number(base.headers.get("content-length") ?? 0);
+  if (base.status === 206) { h.set("x-media", "rango-directo"); return new Response(req.method === "HEAD" ? null : base.body, { status: 206, headers: h }); }
   if (!base.ok || !base.body) return new Response(base.body, { status: base.status, headers: h });
-  if (req.method === "HEAD") { ctx.waitUntil(base.body.cancel()); return new Response(null, { status: 200, headers: h }); }
+  let total = Number(base.headers.get("content-length") ?? 0);
+  let cuerpo: ReadableStream<Uint8Array> = base.body;
+  if (!total && rg) {  // 2) sin tamaño conocido: se lee el archivo para saberlo (solo ocurre si el almacén no lo informa)
+    const buf = await base.arrayBuffer(); total = buf.byteLength;
+    cuerpo = new Response(buf).body as ReadableStream<Uint8Array>; h.set("content-length", String(total));
+  }
+  if (req.method === "HEAD") { ctx.waitUntil(cuerpo.cancel()); return new Response(null, { status: 200, headers: h }); }
   const r = total ? leerRango(req.headers.get("range"), total) : null;
-  if (r === null) return new Response(base.body, { status: 200, headers: h });
+  if (r === null) return new Response(cuerpo, { status: 200, headers: h });
   if (r === "invalido") {
-    ctx.waitUntil(base.body.cancel()); h.delete("content-length"); h.set("content-range", `bytes */${total}`);
+    ctx.waitUntil(cuerpo.cancel()); h.delete("content-length"); h.set("content-range", `bytes */${total}`);
     return new Response(null, { status: 416, headers: h });
   }
   const largo = r.fin - r.ini + 1;
   h.set("content-range", `bytes ${r.ini}-${r.fin}/${total}`); h.set("content-length", String(largo));
   const { readable, writable } = new FixedLengthStream(largo);
-  const desde = r.ini, hasta = r.fin + 1, cuerpo = base.body;
+  const desde = r.ini, hasta = r.fin + 1;
+  h.set("x-media", "recorte");
   ctx.waitUntil((async () => {
     const lector = cuerpo.getReader(), escritor = writable.getWriter();
     let pos = 0;
