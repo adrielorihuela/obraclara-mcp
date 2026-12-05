@@ -41,6 +41,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Secreto del conector
+        continue-on-error: true   # el secreto ya está guardado; si el token no tiene permiso de secretos, se despliega igual
         env:
           CONECTOR_SECRET: ${{ secrets.CONECTOR_SECRET }}
         run: if [ -n "$CONECTOR_SECRET" ]; then printf '%s' "$CONECTOR_SECRET" | npx wrangler secret put CONECTOR_SECRET; fi
