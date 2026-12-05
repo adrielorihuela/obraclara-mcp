@@ -1,7 +1,7 @@
 // Comercial de 3 minutos de ObraClara: sección embebida en el inicio y página /video a pantalla completa
 // (no se enlaza desde el menú, como /expo). Los archivos viven en worker/public/media (assets estáticos).
-export const VIDEO_MP4 = "/media/obraclara-comercial.mp4";
-export const VIDEO_POSTER = "/media/obraclara-comercial-poster.jpg";
+export const VIDEO_MP4 = "/media/obraclara-comercial.mp4?v=2026-12-05";
+export const VIDEO_POSTER = "/media/obraclara-comercial-poster.jpg?v=2026-12-05";
 const SITIO = "https://obraclara.adrielorihuela.net";
 const DESCRIPCION = "Comercial de 3 minutos: qué es ObraClara y cómo funciona.";
 
